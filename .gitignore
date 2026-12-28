@@ -1,0 +1,5 @@
+/dist/
+/facedown
+*.test
+coverage.out
+.DS_Store
