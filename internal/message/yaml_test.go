@@ -78,7 +78,7 @@ walk(YAML.load(STDIN.read), [])`)
 	for _, e := range es {
 		got.WriteString(e.key + "=" + strings.Join(strings.Fields(e.value), " ") + "\n")
 	}
-	if got.String() != string(out) {
+	if got.String() != strings.ReplaceAll(string(out), "\r\n", "\n") {
 		t.Errorf("facedown read\n%s\nand Ruby\n%s", got.String(), out)
 	}
 }

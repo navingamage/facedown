@@ -11,6 +11,9 @@ import (
 	"github.com/navingamage/facedown/internal/demo"
 )
 
+// The tests that want GitHub's markers ask for them.
+func init() { os.Unsetenv("GITHUB_ACTIONS") }
+
 func cli(t *testing.T, want int, args ...string) string {
 	t.Helper()
 	var out, errw bytes.Buffer
