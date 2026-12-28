@@ -1,0 +1,33 @@
+name: Check what a locked phone gives away
+description: Reads push, text and email templates and fails when one tells a stranger something private.
+branding:
+  icon: smartphone
+  color: gray-dark
+inputs:
+  files:
+    description: Files, folders or patterns, separated by spaces. Without any, facedown.json is used, or the whole project.
+    default: ""
+  args:
+    description: Extra flags, such as --strict --baseline facedown.baseline.json
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version: "1.26"
+        cache: false
+    - name: Build facedown
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -o "$RUNNER_TEMP/facedown" ./cmd/facedown
+    - name: Check
+      shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        ARGS: ${{ inputs.args }}
+      run: |
+        read -ra files <<< "$FILES"
+        read -ra args <<< "$ARGS"
+        if [ ${#files[@]} -eq 0 ] && [ ! -f facedown.json ]; then files=(.); fi
+        "$RUNNER_TEMP/facedown" check ${args[@]+"${args[@]}"} ${files[@]+"${files[@]}"}

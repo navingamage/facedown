@@ -7,19 +7,23 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        go: ["1.26"]
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-go@v5
         with:
-          go-version: ${{ matrix.go }}
-          cache: true
+          go-version: "1.26"
 
       - name: Check formatting
+        if: runner.os == 'Linux'
         run: |
           unformatted=$(gofmt -l .)
           if [ -n "$unformatted" ]; then
@@ -37,3 +41,14 @@ jobs:
       - name: Build
         run: go build ./...
 
+  # Uses the action the way another project would.
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Write a message that gives nothing away
+        run: echo '[{"id":"new","channel":"push","title":"Harbour","body":"You have a new message"}]' > messages.json
+      - uses: ./
+        with:
+          files: messages.json
+          args: --strict

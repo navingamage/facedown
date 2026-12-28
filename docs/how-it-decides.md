@@ -42,13 +42,30 @@ A placeholder is judged by its name. All of these are understood: `{{name}}`,
   are listed under `samples`. Then each value is checked.
 - `%@` hints, because its name does not say what it is.
 
-Every branch of a plural or select block is checked.
+Every branch of a plural or select block is checked, and so is every plural form in
+a strings file.
 
 ## Words run together
 
 Text messages can only come from a short name, so senders drop the spaces.
 *HarborRefuge* is searched for words inside it. So are web addresses, where
 `harborrefuge.org/visit` says as much as the message does.
+
+## Other languages
+
+A message is judged with the words of its own language. The name it comes from is
+judged with the English words as well, since names are often English.
+
+Accents are ignored, because people leave them out of text messages. German is
+the exception: ü counts as ue, or *schwül*, which is about the weather, would
+become something else. *L'asile* and *dell'esame* are read as two words.
+
+Some words were left out on purpose because they mean something ordinary as
+well. German *Gericht* is a court and a dish. Italian *asilo* is asylum and a
+nursery, so only phrases such as *asilo politico* count.
+
+Your own words work in every language. In Chinese, Japanese, Thai and others
+that put no spaces between words, they are found anywhere in the text.
 
 ## Fixing a message
 
