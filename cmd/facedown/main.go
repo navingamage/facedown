@@ -319,14 +319,30 @@ func runDemo(out, errw io.Writer) int {
 			return 2
 		}
 		fmt.Fprintf(out, "%s messages\n", name)
-		if code := judge("check", []string{filepath.Join(dir, name+".json"), "--all"}, out, errw); code == 2 {
+		if code := judge("check", []string{filepath.Join(dir, name+".json"), "--all"}, inside{out, dir + string(filepath.Separator)}, errw); code == 2 {
 			return 2
 		}
 	}
 	return 0
 }
 
+// inside leaves the name of a temporary folder out of what is printed.
+type inside struct {
+	io.Writer
+	dir string
+}
+
+func (i inside) Write(b []byte) (int, error) {
+	if _, err := i.Writer.Write(bytes.ReplaceAll(b, []byte(i.dir), nil)); err != nil {
+		return 0, err
+	}
+	return len(b), nil
+}
+
 func isTerminal(w io.Writer) bool {
+	if i, ok := w.(inside); ok {
+		w = i.Writer
+	}
 	f, ok := w.(*os.File)
 	if !ok || os.Getenv("NO_COLOR") != "" {
 		return false

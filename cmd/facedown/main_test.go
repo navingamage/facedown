@@ -94,7 +94,7 @@ func TestOther(t *testing.T) {
 	cli(t, 2, "chekc")
 	cli(t, 2, "check", "nowhere.json")
 	cli(t, 2, "check", "--match", "(", "x.json")
-	if out := cli(t, 0, "demo"); !strings.Contains(out, "None of 5") {
+	if out := cli(t, 0, "demo"); !strings.Contains(out, "None of 5") || !strings.Contains(out, "  careless.json:4\n") {
 		t.Error(out)
 	}
 	if out := cli(t, 0, "words"); !strings.Contains(out, "refuge") {
