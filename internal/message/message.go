@@ -3,10 +3,12 @@
 package message
 
 import (
+	"bytes"
+	"encoding/base64"
 	"encoding/json"
-	"encoding/xml"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -15,11 +17,8 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
-
-	"encoding/base64"
-	"html"
+	"unicode/utf16"
 )
 
 // Channel is how a message reaches the phone.
@@ -44,11 +43,36 @@ type Message struct {
 	Buttons   []string `json:"buttons,omitempty"`
 	Lang      string   `json:"lang,omitempty"` // empty means English
 	File      string   `json:"-"`
+
+	lines map[string]int // where each part is in the file, and "" for the whole
 }
 
-// English reports whether the built-in words apply.
-func (m *Message) English() bool {
-	return m.Lang == "" || strings.HasPrefix(strings.ToLower(m.Lang), "en")
+// Language is the language without the country, and English if none was given.
+func (m *Message) Language() string {
+	l, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(m.Lang), "_", "-"), "-")
+	if l == "" {
+		return "en"
+	}
+	return l
+}
+
+// Line is where a part of the message is in its file, or 0 if that is not
+// known. Parts are named as the report names them.
+func (m *Message) Line(part string) int {
+	switch part {
+	case "app name", "sender name":
+		part = "from"
+	case "button":
+		part = "buttons"
+	case "preview text":
+		if part = "preheader"; m.Preheader == "" {
+			part = "body"
+		}
+	}
+	if n := m.lines[part]; n > 0 {
+		return n
+	}
+	return m.lines[""]
 }
 
 // Allow accepts a finding on purpose.
@@ -66,6 +90,9 @@ type Set struct {
 	Samples  map[string][]string `json:"samples"`
 	Words    map[string][]string `json:"words"`
 	Allow    []Allow             `json:"allow"`
+
+	// Skipped is the files in a folder that could not be read, and why.
+	Skipped []string `json:"-"`
 }
 
 // Load reads any number of files into one set. match picks which entries of a
@@ -85,6 +112,15 @@ func Load(paths []string, match *regexp.Regexp) (*Set, error) {
 		if err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
+		if s.App != "" && all.App != "" && s.App != all.App {
+			// Each file's messages come from its own app.
+			for _, m := range s.Messages {
+				if m.From == "" && m.Channel == Push {
+					m.From = s.App
+				}
+			}
+			s.App = all.App
+		}
 		if s.App != "" {
 			all.App = s.App
 		}
@@ -100,7 +136,7 @@ func Load(paths []string, match *regexp.Regexp) (*Set, error) {
 			all.Messages = append(all.Messages, m)
 		}
 		for _, pattern := range s.Files {
-			found, err := filepath.Glob(filepath.Join(filepath.Dir(path), pattern))
+			found, err := expand(filepath.Join(filepath.Dir(path), pattern))
 			if err != nil {
 				return err
 			}
@@ -116,8 +152,36 @@ func Load(paths []string, match *regexp.Regexp) (*Set, error) {
 		return nil
 	}
 	for _, p := range paths {
-		if err := add(p); err != nil {
-			return nil, err
+		st, err := os.Stat(p)
+		switch {
+		case err == nil && st.IsDir():
+			found, err := inFolder(p)
+			if err != nil {
+				return nil, err
+			}
+			for _, f := range found {
+				if err := add(f); err != nil {
+					// One odd file should not hide what is in the rest.
+					all.Skipped = append(all.Skipped, err.Error())
+				}
+			}
+		case err != nil && strings.ContainsAny(p, "*?["): // Windows leaves this to the program
+			found, err := expand(p)
+			if err != nil {
+				return nil, err
+			}
+			if len(found) == 0 {
+				return nil, fmt.Errorf("nothing matches %q", p)
+			}
+			for _, f := range found {
+				if err := add(f); err != nil {
+					return nil, err
+				}
+			}
+		default:
+			if err := add(p); err != nil {
+				return nil, err
+			}
 		}
 	}
 	for _, a := range all.Allow {
@@ -138,36 +202,119 @@ func read(path string, match *regexp.Regexp) (*Set, error) {
 	if err != nil {
 		return nil, err
 	}
+	raw = bytes.TrimPrefix(raw, []byte("\ufeff"))
+	lang := pathLang(path)
 	switch strings.ToLower(filepath.Ext(path)) {
 	case ".json":
-		return fromJSON(raw)
-	case ".xcstrings":
-		return fromCatalog(raw, match)
-	case ".strings":
-		return &Set{Messages: group(appleStrings(string(raw)), folderLang(path), match)}, nil
-	case ".xml":
-		kv, err := androidStrings(raw)
+		if ours(raw, path) {
+			return fromJSON(raw)
+		}
+		es, err := flatJSON(raw)
 		if err != nil {
 			return nil, err
 		}
-		return &Set{Messages: group(kv, folderLang(path), match)}, nil
+		return byLang(es, lang, match), nil
+	case ".yml", ".yaml":
+		es, err := flatYAML(raw)
+		if err != nil {
+			return nil, err
+		}
+		return byLang(es, lang, match), nil
+	case ".arb":
+		return fromARB(raw, lang, match)
+	case ".po":
+		return gettext(raw, lang, match), nil
+	case ".properties":
+		return &Set{Messages: group(properties(raw), lang, match)}, nil
+	case ".xcstrings":
+		return fromCatalog(raw, match)
+	case ".strings":
+		return &Set{Messages: group(appleStrings(utf16Text(raw)), lang, match)}, nil
+	case ".xml":
+		es, err := androidStrings(raw)
+		if err != nil {
+			return nil, err
+		}
+		return &Set{Messages: group(es, lang, match)}, nil
 	case ".eml":
 		m, err := fromEmail(raw)
 		if err != nil {
 			return nil, err
 		}
 		m.ID = strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+		m.Lang = lang
+		m.lines = map[string]int{"": 1}
+		for _, part := range []string{"from", "subject"} {
+			if at := regexp.MustCompile("(?im)^" + part + ":").FindIndex(raw); at != nil {
+				m.lines[part] = lineAt(raw, at[0])
+			}
+		}
 		return &Set{Messages: []*Message{m}}, nil
 	}
-	return nil, errors.New("only .json, .eml, .strings, .xcstrings and Android .xml files can be read")
+	return nil, errors.New("only .json, .yml, .arb, .po, .properties, .strings, .xcstrings, Android .xml and .eml files can be read")
+}
+
+// Older .strings files are in UTF-16.
+func utf16Text(raw []byte) []byte {
+	if len(raw) < 2 || !(raw[0] == 0xFF && raw[1] == 0xFE || raw[0] == 0xFE && raw[1] == 0xFF) {
+		return raw
+	}
+	var units []uint16
+	for i := 2; i+1 < len(raw); i += 2 {
+		if raw[0] == 0xFF {
+			units = append(units, uint16(raw[i])|uint16(raw[i+1])<<8)
+		} else {
+			units = append(units, uint16(raw[i+1])|uint16(raw[i])<<8)
+		}
+	}
+	return []byte(string(utf16.Decode(units)))
+}
+
+// ours tells facedown's own files from the many other uses of .json.
+func ours(raw []byte, path string) bool {
+	if filepath.Base(path) == "facedown.json" || bytes.HasPrefix(bytes.TrimSpace(raw), []byte("[")) {
+		return true
+	}
+	var top map[string]json.RawMessage
+	if json.Unmarshal(raw, &top) != nil {
+		return false
+	}
+	for _, k := range []string{"messages", "files", "allow"} {
+		if v := bytes.TrimSpace(top[k]); len(v) > 0 && v[0] == '[' {
+			return true
+		}
+	}
+	return false
 }
 
 func fromJSON(raw []byte) (*Set, error) {
+	if bytes.HasPrefix(bytes.TrimSpace(raw), []byte("[")) { // only the messages
+		raw = append(append([]byte(`{"messages":`), raw...), '}')
+	}
 	s := &Set{}
-	d := json.NewDecoder(strings.NewReader(string(raw)))
+	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields() // a misspelt field would go unchecked in silence
 	if err := d.Decode(s); err != nil {
 		return nil, err
+	}
+	var where struct{ Messages []json.RawMessage }
+	if err := json.Unmarshal(raw, &where); err != nil {
+		return nil, err
+	}
+	from := 0
+	for i, m := range where.Messages {
+		at := from + max(0, bytes.Index(raw[from:], m))
+		from = at + len(m)
+		lines := map[string]int{"": lineAt(raw, at)}
+		for _, part := range []string{"from", "title", "subtitle", "body", "subject", "preheader", "buttons"} {
+			if k := bytes.Index(m, []byte(`"`+part+`"`)); k >= 0 {
+				lines[part] = lineAt(raw, at+k)
+			}
+		}
+		if s.Messages[i] == nil {
+			return nil, fmt.Errorf("message %d is empty", i+1)
+		}
+		s.Messages[i].lines = lines
 	}
 	ids := map[string]bool{}
 	for i, m := range s.Messages {
@@ -190,168 +337,6 @@ func fromJSON(raw []byte) (*Set, error) {
 		default:
 			return nil, fmt.Errorf("%s: channel has to be push, sms or email", m.ID)
 		}
-	}
-	return s, nil
-}
-
-// Strings files hold a title and a body as separate entries whose names differ
-// only at the end.
-var ending = regexp.MustCompile(`(?i)[._\- ]?(title|subtitle|body|text|message|content|subject|description)$`)
-
-// DefaultMatch picks the entries that look like messages.
-var DefaultMatch = regexp.MustCompile(`(?i)(notif|push|sms|remind|alert_?(title|body))`)
-
-func group(kv [][2]string, lang string, match *regexp.Regexp) []*Message {
-	by := map[string]*Message{}
-	var out []*Message
-	for _, e := range kv {
-		key, value := e[0], e[1]
-		if !match.MatchString(key) || strings.TrimSpace(value) == "" {
-			continue
-		}
-		stem, part := key, "body"
-		if m := ending.FindStringSubmatchIndex(key); m != nil && m[0] > 0 {
-			stem, part = key[:m[0]], strings.ToLower(key[m[2]:m[3]])
-		}
-		m := by[stem]
-		if m == nil {
-			m = &Message{ID: stem, Channel: Push, Lang: lang}
-			if strings.Contains(strings.ToLower(key), "sms") {
-				m.Channel = SMS
-			}
-			by[stem] = m
-			out = append(out, m)
-		}
-		switch part {
-		case "title", "subject":
-			m.Title = value
-		case "subtitle":
-			m.Subtitle = value
-		default:
-			if m.Body != "" {
-				value = m.Body + " " + value
-			}
-			m.Body = value
-		}
-	}
-	return out
-}
-
-var langFolder = regexp.MustCompile(`^(?:values-([a-z]{2,3})(?:-r?[A-Za-z0-9]+)*|([a-z]{2,3})(?:-[A-Za-z0-9]+)*\.lproj)$`)
-
-// folderLang works out the language from values-fr or fr.lproj.
-func folderLang(path string) string {
-	abs, err := filepath.Abs(path)
-	if err != nil {
-		return ""
-	}
-	if m := langFolder.FindStringSubmatch(filepath.Base(filepath.Dir(abs))); m != nil {
-		return m[1] + m[2]
-	}
-	return ""
-}
-
-var appleEntry = regexp.MustCompile(`(?s)/\*.*?\*/|//[^\n]*|"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;`)
-
-func appleStrings(s string) [][2]string {
-	var out [][2]string
-	for _, m := range appleEntry.FindAllStringSubmatch(s, -1) {
-		if m[1] != "" {
-			out = append(out, [2]string{unescape(m[1]), unescape(m[2])})
-		}
-	}
-	return out
-}
-
-func unescape(s string) string {
-	return strings.NewReplacer(`\n`, "\n", `\t`, "\t", `\"`, `"`, `\'`, `'`, `\\`, `\`, `\@`, "@", `\?`, "?").Replace(s)
-}
-
-func androidStrings(raw []byte) ([][2]string, error) {
-	var out [][2]string
-	d := xml.NewDecoder(strings.NewReader(string(raw)))
-	name, depth := "", 0
-	var text strings.Builder
-	for {
-		tok, err := d.Token()
-		if err == io.EOF {
-			return out, nil
-		}
-		if err != nil {
-			return nil, err
-		}
-		switch t := tok.(type) {
-		case xml.StartElement:
-			if depth > 0 {
-				depth++ // markup inside a string, such as <b>
-			} else if t.Name.Local == "string" {
-				depth = 1
-				text.Reset()
-				for _, a := range t.Attr {
-					if a.Name.Local == "name" {
-						name = a.Value
-					}
-				}
-			}
-		case xml.CharData:
-			if depth > 0 {
-				text.Write(t)
-			}
-		case xml.EndElement:
-			if depth > 0 {
-				if depth--; depth == 0 {
-					out = append(out, [2]string{name, unescape(strings.Trim(strings.TrimSpace(text.String()), `"`))})
-				}
-			}
-		}
-	}
-}
-
-func fromCatalog(raw []byte, match *regexp.Regexp) (*Set, error) {
-	type unit struct {
-		StringUnit struct{ Value string }
-		Variations map[string]map[string]struct {
-			StringUnit struct{ Value string }
-		}
-	}
-	var c struct {
-		SourceLanguage string
-		Strings        map[string]struct{ Localizations map[string]unit }
-	}
-	if err := json.Unmarshal(raw, &c); err != nil {
-		return nil, err
-	}
-	langs := map[string][][2]string{}
-	for key, s := range c.Strings {
-		if _, ok := s.Localizations[c.SourceLanguage]; !ok {
-			langs[c.SourceLanguage] = append(langs[c.SourceLanguage], [2]string{key, key})
-		}
-		for lang, u := range s.Localizations {
-			var values []string
-			if u.StringUnit.Value != "" {
-				values = append(values, u.StringUnit.Value)
-			}
-			for _, by := range u.Variations {
-				for _, v := range by {
-					values = append(values, v.StringUnit.Value)
-				}
-			}
-			sort.Strings(values)
-			for _, v := range values {
-				langs[lang] = append(langs[lang], [2]string{key, v})
-			}
-		}
-	}
-	var names []string
-	for l := range langs {
-		names = append(names, l)
-	}
-	sort.Strings(names)
-	s := &Set{}
-	for _, l := range names {
-		kv := langs[l]
-		sort.SliceStable(kv, func(i, j int) bool { return kv[i][0] < kv[j][0] })
-		s.Messages = append(s.Messages, group(kv, l, match)...)
 	}
 	return s, nil
 }

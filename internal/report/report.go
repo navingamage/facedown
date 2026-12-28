@@ -28,11 +28,14 @@ func Text(w io.Writer, r *reveal.Report, colour, all bool) {
 		if len(x.Findings) == 0 && !all {
 			continue
 		}
-		head := x.ID
-		if x.Lang != "" {
-			head += " (" + x.Lang + ")"
+		place := kinds[x.Channel]
+		if x.File != "" {
+			place += "  " + x.File
+			if x.Line > 0 {
+				place += fmt.Sprintf(":%d", x.Line)
+			}
 		}
-		fmt.Fprintf(w, "\n%s  %s\n", paint(bold, head), paint(dim, kinds[x.Channel]))
+		fmt.Fprintf(w, "\n%s  %s\n", paint(bold, name(x)), paint(dim, place))
 		box(w, x)
 		if len(x.Findings) == 0 {
 			fmt.Fprintf(w, "  %s says nothing private\n", paint(green, "✓"))
@@ -59,13 +62,37 @@ func Text(w io.Writer, r *reveal.Report, colour, all bool) {
 	if len(names) > 0 {
 		fmt.Fprintf(w, "\n  → The name a message comes from is always on show. Send under one that means\n    nothing to a stranger, such as initials or a first name.\n")
 	}
-	for _, a := range r.Unused {
-		fmt.Fprintf(w, "\n  %s nothing needs this allowance any more: %s\n", paint(yellow, "!"), a)
-	}
-	if r.Foreign > 0 {
-		fmt.Fprintf(w, "\n  %s %d not in English, checked only for amounts, codes, placeholders and your own words\n", paint(yellow, "!"), r.Foreign)
+	for _, n := range notes(r) {
+		for i, l := range Wrap(n, 76) {
+			if i == 0 {
+				fmt.Fprintf(w, "\n  %s %s\n", paint(yellow, "!"), l)
+			} else {
+				fmt.Fprintf(w, "    %s\n", l)
+			}
+		}
 	}
 	fmt.Fprintf(w, "\n  %s\n\n", Summary(r))
+}
+
+// notes are what a reader should know about the check itself.
+func notes(r *reveal.Report) []string {
+	var out []string
+	for _, a := range r.Unused {
+		out = append(out, "nothing needs this allowance any more: "+a)
+	}
+	if r.Foreign > 0 {
+		out = append(out, fmt.Sprintf("%d in languages without built-in words, checked only for amounts, codes, placeholders and your own words", r.Foreign))
+	}
+	if r.Known > 0 {
+		out = append(out, fmt.Sprintf("%d known from the baseline and left out", r.Known))
+	}
+	if r.Settled > 0 {
+		out = append(out, fmt.Sprintf("%d in the baseline have been put right: write it again so they cannot come back", r.Settled))
+	}
+	for _, s := range r.Skipped {
+		out = append(out, "could not be read: "+s)
+	}
+	return out
 }
 
 var kinds = map[message.Channel]string{message.Push: "push", message.SMS: "text message", message.Email: "email"}
@@ -83,6 +110,12 @@ func Summary(r *reveal.Report) string {
 	}
 	n := len(r.Results)
 	s := fmt.Sprintf("%d of %d messages give something away on a locked phone", tells, n)
+	if tells == 1 {
+		s = fmt.Sprintf("1 of %d messages gives something away on a locked phone", n)
+		if n == 1 {
+			s = "The message gives something away on a locked phone"
+		}
+	}
 	if tells == 0 {
 		s = fmt.Sprintf("None of %d messages gives anything away on a locked phone", n)
 		if n == 1 {

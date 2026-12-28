@@ -7,6 +7,8 @@ import (
 	"github.com/navingamage/facedown/internal/message"
 )
 
+var whenName = regexp.MustCompile(`time|date|day|when|hour`)
+
 // kind is what a placeholder probably holds, going by its name.
 type kind struct {
 	name   *regexp.Regexp

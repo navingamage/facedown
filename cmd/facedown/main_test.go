@@ -98,3 +98,65 @@ func TestOther(t *testing.T) {
 		t.Error(out)
 	}
 }
+
+func TestBaseline(t *testing.T) {
+	careless, _ := files(t)
+	t.Chdir(t.TempDir())
+	if out := cli(t, 0, "baseline", careless); !strings.Contains(out, "facedown.baseline.json: ") {
+		t.Error(out)
+	}
+	if out := cli(t, 0, "check", careless, "--strict", "--baseline", "facedown.baseline.json"); !strings.Contains(out, "known from the baseline") {
+		t.Error(out)
+	}
+	raw, _ := os.ReadFile(careless)
+	changed := strings.Replace(strings.Replace(string(raw), "Your HIV test results", "Your results", 1), "New message", "Your debt", 1)
+	if err := os.WriteFile(careless, []byte(changed), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out := cli(t, 1, "check", careless, "--baseline", "facedown.baseline.json")
+	if !strings.Contains(out, `"debt" in the title`) || strings.Contains(out, "refuge\" in") || !strings.Contains(out, "put right") {
+		t.Error(out)
+	}
+	cli(t, 2, "check", careless, "--baseline", "missing.json")
+}
+
+func TestTry(t *testing.T) {
+	if out := cli(t, 1, "try", "Tu cita para la prueba de VIH es mañana", "--lang", "es", "--channel", "sms"); !strings.Contains(out, "say instead: Este es tu recordatorio.") {
+		t.Error(out)
+	}
+	cli(t, 0, "try", "Your parcel is here")
+	cli(t, 2, "try")
+	cli(t, 2, "try", "x", "--channel", "fax")
+	if out := cli(t, 0, "words", "--lang", "de"); !strings.Contains(out, "frauenhaus") {
+		t.Error(out)
+	}
+	if out := cli(t, 2, "words", "--lang", "xx"); !strings.Contains(out, "es Spanish") {
+		t.Error(out)
+	}
+}
+
+func TestGitHub(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	summary := filepath.Join(dir, "summary.md")
+	t.Setenv("GITHUB_ACTIONS", "true")
+	t.Setenv("GITHUB_STEP_SUMMARY", summary)
+	if err := os.MkdirAll("locales", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("locales/en.json", []byte("{\n\"push\": {\n\"title\": \"Hello\",\n\"body\": \"Your abortion | now\"}}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	page := filepath.Join(dir, "p.html")
+	out := cli(t, 1, "check", ".", "--html", page)
+	if !strings.Contains(out, "::error file=locales/en.json,line=4,title=Seen on a locked phone (push (en))::\"abortion\" in the body") {
+		t.Error(out)
+	}
+	md, _ := os.ReadFile(summary)
+	if !strings.Contains(string(md), "| ❌ | push (en) | abortion in the body |") {
+		t.Errorf("%s", md)
+	}
+	if _, err := os.Stat(page); err != nil {
+		t.Error(err)
+	}
+}

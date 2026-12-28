@@ -1,0 +1,41 @@
+{
+  "name": "Italian",
+  "tells": {
+    "abuse": ["violenza domestica", "violenza sulle donne", "violenza sessuale", "violenza di genere", "antiviolenza", "maltratt*", "abuso", "abusi", "abusat*", "stupro", "stalking", "stalker", "casa rifugio", "ordine restrittivo", "ordine di protezione", "vittim*", "sopravvissut*", "tratta di esseri umani", "matrimonio forzato"],
+    "health": ["hiv", "aids", "ist", "mst", "sifilide", "gonorrea", "clamidia", "herpes", "epatite", "carica virale", "antiretroviral*", "salute sessuale", "incinta", "gravidanz*", "aborto", "aborti", "contraccett*", "pillola", "fecondazione", "fertilità", "infertilità", "prenatal*", "ostetric*", "ecografi*", "ginecolog*", "cancro", "oncolog*", "chemio*", "radioterapia", "tumor*", "biopsia", "mammografia", "colonscopia", "pap test", "demenza", "epiless*", "epilett*", "dialisi", "insulina", "diabet*", "disfunzione erettile", "cure palliative", "salute mentale", "psichiatr*", "psicolog*", "psicoterap*", "terapeuta", "terapia", "terapie", "depressione", "antidepressiv*", "bipolare", "schizofren*", "psicosi", "autolesionis*", "suicid*", "disturbo alimentare", "diagnosi", "diagnostic*", "esito del test", "esito dell'esame", "referto", "referti", "esami del sangue", "analisi del sangue"],
+    "recovery": ["disintossicazione", "riabilitazione", "sobrio", "sobria", "sobrietà", "ricaduta", "metadone", "buprenorfina", "naloxone", "tossicodipenden*", "dipendenza", "dipendenze", "alcolismo", "alcolisti anonimi", "narcotici anonimi", "ludopatia", "gioco d'azzardo", "overdose", "test antidroga"],
+    "identity": ["gay", "lesbic*", "bisessual*", "omosessual*", "lgbt*", "queer", "transgender", "transessual*", "trans", "identità di genere", "terapia ormonale", "testosterone", "estrogen*"],
+    "immigration": ["asilo politico", "richiesta di asilo", "richiesta d'asilo", "diritto d'asilo", "richiedente asilo", "richiedenti asilo", "espulsione", "clandestin*", "immigrazione", "immigrat*", "rifugiat*", "permesso di soggiorno", "permesso di lavoro", "richiesta di visto"],
+    "law": ["libertà vigilata", "libertà condizionale", "udienza", "mandato di arresto", "divorzi*", "affidamento dei figli", "mantenimento dei figli", "carcere", "prigione", "detenut*", "precedenti penali", "causa legale", "avvocato d'ufficio", "servizi sociali"],
+    "money": ["debiti", "tuo debito", "suo debito", "morosità", "insoluto", "insoluti", "pagamento scaduto", "fattura scaduta", "rata scaduta", "arretrati", "sfratt*", "bancarotta", "fallimento", "pignorament*", "saldo insufficiente", "fondi insufficienti", "scoperto di conto", "ultimo avviso", "recupero crediti", "banco alimentare", "disoccupazione", "reddito di cittadinanza"],
+    "work": ["offerta di lavoro", "offerte di lavoro", "candidatura", "candidature", "colloquio di lavoro", "recruiter", "segnalante"],
+    "dating": ["nuovo match", "sito di incontri", "incontri online", "amante"]
+  },
+  "hints": {
+    "abuse": ["rifugio", "assistente sociale", "crisi"],
+    "health": ["clinica", "ospedale", "medic*", "dottor*", "infermier*", "paziente", "pazienti", "salute", "ricetta medica", "farmac*", "dose", "dosi", "vaccin*", "chirurgia", "sintom*", "risultati"],
+    "identity": ["orgoglio", "ormon*"],
+    "immigration": ["cittadinanza", "consolato", "ambasciata", "questura"],
+    "law": ["tribunale", "avvocat*", "polizia", "carabinieri", "cauzione"],
+    "money": ["prestito", "prestiti", "saldo", "stipendio", "busta paga"],
+    "work": ["colloquio", "sindacato"],
+    "belief": ["chiesa", "moschea", "sinagoga", "tempio", "preghiera", "protesta"]
+  },
+  "about": {
+    "time": ["appuntamento", "appuntamenti", "seduta", "visita", "riunione", "udienza", "colloquio", "promemoria", "ricord*", "domani", "oggi", "ecografia"],
+    "money": ["pag*", "saldo", "debit*", "fattura", "affitto", "prestito", "rimborso", "rata"],
+    "code": ["codice", "pin", "otp"]
+  },
+  "open": {
+    "push": "Apri l'app",
+    "sms": "Rispondi o chiamaci",
+    "email": "Accedi"
+  },
+  "say": {
+    "code": "{open} per completare l'accesso.",
+    "remind": "Promemoria: {when}. {open} per i dettagli.",
+    "reminder": "Questo è il tuo promemoria. {open} per i dettagli.",
+    "money": "C'è una novità sul tuo conto. {open} per vederla.",
+    "other": "Hai un nuovo messaggio. {open} per leggerlo."
+  }
+}

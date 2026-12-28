@@ -1,0 +1,41 @@
+{
+  "name": "Spanish",
+  "tells": {
+    "abuse": ["violencia doméstica", "violencia de género", "violencia machista", "violencia familiar", "violencia sexual", "maltrat*", "abuso", "abusos", "abusad*", "agresor*", "agresión sexual", "casa de acogida", "casa refugio", "refugio para mujeres", "refugio de mujeres", "orden de alejamiento", "orden de protección", "acoso", "acosador*", "superviviente*", "sobreviviente*", "víctima*", "trata de personas", "matrimonio forzado", "plan de seguridad"],
+    "health": ["vih", "sida", "its", "ets", "sífilis", "gonorrea", "clamidia", "herpes", "hepatitis", "antirretroviral*", "carga viral", "salud sexual", "embaraz*", "aborto*", "anticoncepti*", "píldora del día después", "fertilidad", "infertilidad", "reproducción asistida", "fecundación", "prenatal", "matrona", "partera", "ecografía*", "ultrasonido", "ginecolog*", "ginecólog*", "obstetr*", "cáncer", "oncolog*", "oncólog*", "quimio*", "radioterapia", "tumor*", "biopsia", "mamografía", "colonoscopia", "citología", "papanicolau", "demencia", "epilep*", "epilép*", "diálisis", "insulina", "diabet*", "diabét*", "disfunción eréctil", "cuidados paliativos", "salud mental", "psiquiatr*", "psiquiátr*", "psicolog*", "psicólog*", "psicoterap*", "terapeuta", "terapia", "depresión", "antidepresivo*", "bipolar", "esquizofren*", "psicosis", "autolesi*", "suicid*", "trastorno alimentario", "diagnóstic*", "resultado de la prueba", "resultados de la prueba", "resultados de laboratorio", "resultados del análisis", "análisis de sangre"],
+    "recovery": ["rehabilitación", "desintoxicación", "sobrio", "sobria", "sobriedad", "recaída*", "metadona", "buprenorfina", "naloxona", "adicción", "adicciones", "adicto", "adicta", "drogodependen*", "alcoholismo", "alcohólicos anónimos", "narcóticos anónimos", "ludopat*", "ludópat*", "sobredosis", "prueba de drogas"],
+    "identity": ["gay", "gays", "lesbian*", "bisexual*", "homosexual*", "lgbt*", "queer", "transgénero", "transexual*", "trans", "identidad de género", "terapia hormonal", "testosterona", "estrógeno*"],
+    "immigration": ["asilo", "deportación", "deportado", "deportada", "indocumentad*", "inmigración", "inmigrante*", "extranjería", "refugiad*", "permiso de residencia", "tarjeta de residencia", "permiso de trabajo", "solicitud de visa", "solicitud de visado"],
+    "law": ["libertad condicional", "audiencia judicial", "citación judicial", "juicio", "orden de arresto", "divorcio*", "custodia", "pensión alimenticia", "cárcel", "prisión", "antecedentes penales", "demanda judicial", "abogado de oficio", "protección de menores"],
+    "money": ["deuda*", "moroso", "morosa", "morosidad", "impago*", "impagad*", "pago atrasado", "pago vencido", "factura vencida", "desahuci*", "desalojo*", "bancarrota", "orden de embargo", "saldo insuficiente", "saldo bajo", "fondos insuficientes", "último aviso", "banco de alimentos", "cupones de alimentos", "desempleo"],
+    "work": ["solicitud de empleo", "oferta de empleo", "ofertas de empleo", "entrevista de trabajo", "reclutador*", "denunciante*"],
+    "dating": ["nuevo match", "tienes un match", "citas en línea", "amante"]
+  },
+  "hints": {
+    "abuse": ["refugio", "albergue", "trabajadora social", "trabajador social", "línea de ayuda", "crisis"],
+    "health": ["clínica", "hospital", "doctor*", "médic*", "medicamento*", "enfermer*", "paciente*", "salud", "receta médica", "farmacia", "dosis", "vacuna*", "cirugía", "síntoma*", "resultados", "tratamiento"],
+    "identity": ["orgullo", "hormona*"],
+    "immigration": ["ciudadanía", "consulado", "embajada", "migración"],
+    "law": ["juzgado", "tribunal", "abogado", "abogada", "policía", "expediente", "fianza"],
+    "money": ["préstamo*", "saldo", "nómina", "salario", "subsidio"],
+    "work": ["entrevista", "sindicato", "empleo"],
+    "belief": ["iglesia", "mezquita", "sinagoga", "templo", "oración", "protesta"]
+  },
+  "about": {
+    "time": ["cita", "citas", "sesión", "visita", "reunión", "audiencia", "entrevista", "consulta", "record*", "mañana", "hoy", "ecografía"],
+    "money": ["pag*", "saldo", "deuda*", "factura*", "alquiler", "préstamo", "reembolso"],
+    "code": ["código", "clave", "pin", "otp"]
+  },
+  "open": {
+    "push": "Abre la app",
+    "sms": "Responde o llámanos",
+    "email": "Inicia sesión"
+  },
+  "say": {
+    "code": "{open} para terminar de entrar.",
+    "remind": "Recordatorio: {when}. {open} para ver los detalles.",
+    "reminder": "Este es tu recordatorio. {open} para ver los detalles.",
+    "money": "Hay una novedad en tu cuenta. {open} para verla.",
+    "other": "Tienes un mensaje nuevo. {open} para leerlo."
+  }
+}

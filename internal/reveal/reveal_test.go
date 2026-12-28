@@ -111,8 +111,8 @@ func TestSamples(t *testing.T) {
 }
 
 func TestOwnWordsAndAllow(t *testing.T) {
-	s := sms("Us", "Kaleidoscope vous attend demain, debt")
-	s.Messages[0].Lang = "fr"
+	s := sms("Us", "Kaleidoscope venter i morgen, debt")
+	s.Messages[0].Lang = "da"
 	s.Words = map[string][]string{"identity": {"kaleidoscope"}}
 	r, err := Check(s)
 	if err != nil {
@@ -167,7 +167,7 @@ func TestSuggestionsPass(t *testing.T) {
 
 func TestWordLists(t *testing.T) {
 	seen := map[string]string{}
-	for _, topic := range Topics() {
+	for _, topic := range Topics("en") {
 		if topic.Learns == "" {
 			t.Errorf("%s has no explanation", topic.Key)
 		}

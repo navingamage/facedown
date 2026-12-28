@@ -1,0 +1,41 @@
+{
+  "name": "German",
+  "tells": {
+    "abuse": ["häusliche gewalt", "häuslicher gewalt", "sexuelle gewalt", "sexualisierte gewalt", "frauenhaus*", "frauenhäuser*", "gewaltschutz*", "missbrauch*", "misshand*", "vergewaltig*", "stalk*", "kontaktverbot", "näherungsverbot", "opferhilfe", "opferschutz*", "opferberatung", "zwangsheirat", "menschenhandel", "schutzwohnung"],
+    "health": ["hiv", "aids", "sti", "geschlechtskrankheit*", "syphilis", "tripper", "chlamydien", "herpes", "hepatitis", "viruslast", "schwanger*", "abtreibung*", "fehlgeburt*", "verhütung*", "pille danach", "kinderwunsch*", "künstliche befruchtung", "fruchtbarkeit*", "hebamme*", "ultraschall*", "frauenarzt*", "frauenärzt*", "gynäkolog*", "krebs*", "onkolog*", "chemo*", "bestrahlung*", "tumor*", "biopsie*", "mammogra*", "mammographie", "darmspiegelung*", "demenz*", "epilep*", "dialyse*", "insulin*", "diabet*", "erektions*", "hospiz*", "palliativ*", "psychisch*", "psychiat*", "psycholog*", "psychotherap*", "therapeut*", "therapie*", "depression*", "antidepress*", "bipolar*", "schizophren*", "psychose*", "selbstverletz*", "suizid*", "selbstmord*", "essstörung*", "diagnos*", "testergebnis*", "laborergebnis*", "laborwerte", "blutuntersuchung*", "blutwerte", "befund*"],
+    "recovery": ["entzug*", "entgiftung*", "rückfall*", "methadon*", "buprenorphin", "naloxon", "suchtberatung*", "suchthilfe*", "suchtklinik*", "suchttherap*", "spielsucht*", "alkoholsucht*", "drogen*", "alkoholiker*", "alkoholismus", "überdosis"],
+    "identity": ["schwul", "schwule*", "lesbe", "lesben*", "lesbisch*", "homosexuell*", "bisexuell*", "lgbt*", "queer*", "transgender", "transsexuell*", "trans", "geschlechtsidentität", "geschlechtsangleich*", "hormontherap*", "testosteron*", "östrogen*"],
+    "immigration": ["asyl*", "abschiebung*", "abgeschoben", "flüchtling*", "geflüchtet*", "einwanderung*", "ausländerbehörde*", "aufenthaltstitel", "aufenthaltserlaubnis", "aufenthaltsgenehmigung", "duldung", "visumantrag", "visumsantrag", "arbeitserlaubnis", "einbürgerung*"],
+    "law": ["bewährung*", "gerichtstermin*", "anhörung*", "haftbefehl*", "haft", "untersuchungshaft", "pflichtverteidig*", "scheidung*", "sorgerecht*", "unterhaltszahlung*", "unterhaltsvorschuss", "jugendamt*", "gefängnis*", "strafverfahren*", "strafanzeige*", "vorstrafe*", "ermittlungsverfahren"],
+    "money": ["schulden*", "schuldner*", "mahnung*", "mahnbescheid*", "inkasso*", "überfällig*", "zahlungsverzug", "zahlungsrückstand*", "mietrückstand*", "räumungsklage*", "zwangsräumung*", "zwangsvollstreck*", "pfändung*", "insolvenz*", "konto überzogen", "arbeitslos*", "bürgergeld", "grundsicherung", "sozialhilfe*", "jobcenter"],
+    "work": ["bewerbung*", "vorstellungsgespräch*", "stellenangebot*", "jobangebot*", "personalvermittl*", "whistleblow*", "hinweisgeber*"],
+    "dating": ["neues match", "partnerbörse*", "singlebörse*", "dating", "affäre*"]
+  },
+  "hints": {
+    "abuse": ["sozialarbeiter*", "notruf*", "hilfetelefon", "krise*", "beratungsstelle*", "opfer"],
+    "health": ["klinik*", "krankenhaus*", "arzt*", "ärzt*", "praxis*", "patient*", "gesundheit*", "medikament*", "apotheke*", "dosis", "impf*", "operation*", "symptom*", "behandlung*", "reha", "nüchtern"],
+    "identity": ["hormon*"],
+    "immigration": ["konsulat*", "visum"],
+    "law": ["amtsgericht*", "landgericht*", "familiengericht*", "anwalt*", "anwält*", "rechtsanw*", "polizei*", "aktenzeichen", "kaution"],
+    "money": ["kredit", "darlehen*", "kontostand*", "gehalt", "gehaltsabrechnung*", "lohnabrechnung*"],
+    "work": ["betriebsrat*", "gewerkschaft*", "job", "jobs"],
+    "belief": ["kirche*", "moschee*", "synagoge*", "tempel", "gebet*", "gottesdienst*", "demonstration*"]
+  },
+  "about": {
+    "time": ["termin*", "sitzung", "besuch", "treffen", "anhörung", "gespräch", "erinner*", "morgen", "heute", "ultraschall*", "gerichtstermin*"],
+    "money": ["zahl*", "kontostand*", "überfällig*", "schulden*", "rechnung*", "miete", "kredit", "mahnung*", "rückerstattung"],
+    "code": ["code", "pin", "tan", "otp"]
+  },
+  "open": {
+    "push": "Öffnen Sie die App",
+    "sms": "Antworten Sie oder rufen Sie uns an",
+    "email": "Melden Sie sich an"
+  },
+  "say": {
+    "code": "{open}, um die Anmeldung abzuschließen.",
+    "remind": "Erinnerung: {when}. {open}, um mehr zu erfahren.",
+    "reminder": "Dies ist Ihre Erinnerung. {open}, um mehr zu erfahren.",
+    "money": "Es gibt Neues zu Ihrem Konto. {open}, um mehr zu erfahren.",
+    "other": "Sie haben eine neue Nachricht. {open}, um sie zu lesen."
+  }
+}

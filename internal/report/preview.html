@@ -29,7 +29,7 @@
 <article>
 {{range .Phones}}<figure><div class="screen"><div class="clock" aria-hidden="true">9:41</div><div class="card">{{range .Lines}}<p class="{{.Class}}">{{.Text}}</p>{{end}}</div></div><figcaption>{{.Name}}</figcaption></figure>
 {{end}}<div>
-<h2>{{.ID}}</h2>
+<h2>{{.ID}}{{if .Lang}} ({{.Lang}}){{end}}</h2>
 {{if .Findings}}<ul>{{range .Findings}}<li><strong class="{{.Level}}">“{{.Word}}” in the {{.Where}}</strong><br>{{if eq (print .Level) "hints"}}Might show {{end}}{{.Learns}}{{if .Always}}<small>Shown even when previews are turned off.</small>{{end}}{{if .Note}}<small>{{.Note}}</small>{{end}}</li>{{end}}</ul>
 {{else}}<p class="ok">Says nothing private.</p>{{end}}
 {{if .Instead}}<p class="say"><strong>Say instead:</strong> {{.Instead}}</p>{{end}}

@@ -34,6 +34,7 @@ type Finding struct {
 	Level  Level  `json:"level"`
 	Always bool   `json:"always"` // shown even when previews are turned off
 	Note   string `json:"note,omitempty"`
+	Line   int    `json:"line,omitempty"`
 }
 
 // Part is one piece of what the phone shows.
@@ -50,6 +51,7 @@ type Result struct {
 	ID       string          `json:"id"`
 	Channel  message.Channel `json:"channel"`
 	File     string          `json:"file,omitempty"`
+	Line     int             `json:"line,omitempty"`
 	Lang     string          `json:"lang,omitempty"`
 	Findings []Finding       `json:"findings"`
 	Instead  string          `json:"instead,omitempty"`
@@ -74,6 +76,9 @@ type Report struct {
 	Results []*Result `json:"messages"`
 	Foreign int       `json:"other_languages"` // checked only for the user's own words
 	Unused  []string  `json:"unused_allow,omitempty"`
+	Known   int       `json:"known,omitempty"`      // left out because a baseline has them
+	Settled int       `json:"settled,omitempty"`    // in the baseline and no longer found
+	Skipped []string  `json:"unreadable,omitempty"` // files in a folder that could not be read
 }
 
 // Failed reports whether anything should stop a release.
@@ -95,11 +100,11 @@ func Check(s *message.Set) (*Report, error) {
 	if len(s.Messages) == 0 {
 		return nil, fmt.Errorf("no messages were found")
 	}
-	rep := &Report{}
+	rep := &Report{Skipped: s.Skipped}
 	used := make([]bool, len(s.Allow))
 	for _, m := range s.Messages {
-		r := &Result{ID: m.ID, Channel: m.Channel, File: m.File, Lang: m.Lang, Findings: []Finding{}}
-		if !m.English() {
+		r := &Result{ID: m.ID, Channel: m.Channel, File: m.File, Line: m.Line(""), Lang: m.Lang, Findings: []Finding{}}
+		if languages[m.Language()] == nil {
 			rep.Foreign++
 		}
 		seen := map[string]bool{}
@@ -109,13 +114,16 @@ func Check(s *message.Set) (*Report, error) {
 				r.Parts = parts
 			}
 			for _, p := range parts {
-				for _, f := range l.judge(p, m.English()) {
+				for _, f := range l.judge(p, m.Language()) {
 					r.add(f, seen)
 				}
 			}
 		}
 		for _, f := range unknowns(m, s.Samples) {
 			r.add(f, seen)
+		}
+		for i := range r.Findings {
+			r.Findings[i].Line = m.Line(r.Findings[i].Where)
 		}
 		r.allow(s.Allow, used)
 		if len(r.Findings) > 0 {
@@ -157,12 +165,13 @@ func (r *Result) allow(list []message.Allow, used []bool) {
 }
 
 var (
-	amount  = regexp.MustCompile(`(?i)(?:[$£€₹]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars|pounds|euros|usd|gbp|eur)\b)`)
-	code    = regexp.MustCompile(`(?i)\b(?:code|passcode|pin|otp)\b[^\d\n]{0,20}(\d[\d \-]{2,8}\d)|(\d[\d \-]{2,8}\d)[^\d\n]{1,24}\b(?:code|passcode|pin|otp)\b`)
+	amount  = regexp.MustCompile(`(?i)(?:[$£€₹]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars|pounds|euros|usd|gbp|eur|euro|reais|pesos)\b|\b\d[\d.,]*\s?(?:€|£|kr\b|zł))`)
+	code    = regexp.MustCompile(`(?i)\b(?:code|passcode|pin|otp|tan|c[oó]digo|codice)\b[^\d\n]{0,20}(\d[\d \-]{2,8}\d)|(\d[\d \-]{2,8}\d)[^\d\n]{1,24}\b(?:code|passcode|pin|otp|tan|c[oó]digo|codice)\b`)
+	abroad  = regexp.MustCompile(`\b(?:Calle|Avenida|Plaza|Paseo|Rua|Praça|Travessa|Via|Viale|Piazza|Corso)\s+(?:[\p{L}'’.]+\s+){0,4}\p{L}+,?\s+(?:n[.º°]*\s*)?\d{1,5}\b|\b\d{1,4}(?:\s?(?:bis|ter))?,?\s+(?:rue|avenue|boulevard|place|allée|impasse|quai)\s+[\p{L}'’]+(?:\s+\p{Lu}[\p{L}'’\-]+)*|\p{Lu}[\p{L}\-]*(?:straße|strasse|str\.|weg|platz|allee|gasse)\s+\d{1,4}\b`)
 	address = regexp.MustCompile(`\b\d{1,5}\s+(?:[A-Z][\w']+\s+){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Boulevard|Blvd|Court|Ct|Place|Pl|Way|Close|Square)\b`)
 )
 
-func (l *lexicon) judge(p Part, english bool) []Finding {
+func (l *lexicon) judge(p Part, lang string) []Finding {
 	var out []Finding
 	add := func(word string, start int, topic, learns string, level Level, note string) {
 		f := Finding{Where: p.Where, Word: word, Topic: topic, Learns: learns, Level: level, Always: p.Always, Note: note}
@@ -175,7 +184,7 @@ func (l *lexicon) judge(p Part, english bool) []Finding {
 		out = append(out, f)
 	}
 	at := func(i int) int { return len([]rune(p.Text[:i])) }
-	for _, m := range l.find(p.Text, english, p.Always) {
+	for _, m := range l.find(p.Text, lang, p.Always) {
 		level, note := Hints, ""
 		if m.tells {
 			level = Tells
@@ -195,7 +204,11 @@ func (l *lexicon) judge(p Part, english bool) []Finding {
 		}
 		add(p.Text[m[i]:m[i+1]], at(m[i]), "code", "a code that signs somebody in, without unlocking the phone", Hints, "")
 	}
-	for _, m := range address.FindAllStringIndex(p.Text, -1) {
+	street := address
+	if lang != "en" {
+		street = abroad
+	}
+	for _, m := range street.FindAllStringIndex(p.Text, -1) {
 		add(p.Text[m[0]:m[1]], at(m[0]), "place", "where they are going", Hints, "")
 	}
 	return out
@@ -205,7 +218,12 @@ func (l *lexicon) judge(p Part, english bool) []Finding {
 func show(m *message.Message, samples map[string][]string, variant int) []Part {
 	fill := func(s string) string {
 		bs := message.Branches(s)
-		s = message.Fill(bs[variant%len(bs)], func(v message.Var) string { return sample(v, samples, variant) })
+		s = message.Fill(bs[variant%len(bs)], func(v message.Var) string {
+			if x := sample(v, samples, variant); x != "Tuesday" || m.Language() == "en" {
+				return x
+			}
+			return "12/05"
+		})
 		return strings.TrimSpace(s)
 	}
 	var out []Part

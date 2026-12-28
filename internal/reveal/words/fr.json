@@ -1,0 +1,41 @@
+{
+  "name": "French",
+  "tells": {
+    "abuse": ["violence conjugale", "violences conjugales", "violence domestique", "violences domestiques", "violence sexuelle", "violences sexuelles", "violences faites aux femmes", "femmes battues", "maltrait*", "abus sexuel", "abus sexuels", "agression sexuelle", "agresseur*", "viol", "harcèlement", "harceleur*", "ordonnance de protection", "foyer pour femmes", "refuge pour femmes", "maison d'hébergement", "victime*", "survivant*", "traite des êtres humains", "mariage forcé"],
+    "health": ["vih", "sida", "ist", "mst", "syphilis", "gonorrhée", "chlamydia", "herpès", "hépatite*", "charge virale", "antirétrovir*", "santé sexuelle", "êtes enceinte", "femme enceinte", "femmes enceintes", "grossesse*", "avortement*", "ivg", "fausse couche", "contracepti*", "pilule", "fiv", "fertilité", "infertilité", "procréation", "prénatal*", "échographie*", "sage femme", "gynécolog*", "obstétri*", "cancer*", "oncolog*", "chimio*", "radiothérapie", "tumeur*", "biopsie", "mammographie", "coloscopie", "frottis", "démence", "épilep*", "dialyse", "insuline", "diabèt*", "diabét*", "dysfonction érectile", "soins palliatifs", "santé mentale", "psychiatr*", "psycholog*", "psychothérap*", "thérapeute", "thérapie", "dépression", "antidépresseur*", "bipolaire", "schizophrèn*", "schizophrén*", "psychose", "automutilation", "suicid*", "trouble alimentaire", "diagnosti*", "résultats d'analyse", "résultats d'analyses", "résultats de test", "résultats du test", "prise de sang", "dépistage*"],
+    "recovery": ["désintoxication", "sevrage", "sobriété", "rechute*", "méthadone", "subutex", "buprénorphine", "naloxone", "addict*", "toxicoman*", "alcoolique*", "alcoolisme", "narcotiques anonymes", "jeu excessif", "overdose", "surdose", "test de drogue"],
+    "identity": ["gay", "gays", "lesbienne*", "homosexuel*", "bisexuel*", "lgbt*", "queer", "transgenre*", "trans", "identité de genre", "transition de genre", "traitement hormonal", "testostérone", "œstrogène*"],
+    "immigration": ["asile", "sans papiers", "immigration", "immigré*", "réfugié*", "titre de séjour", "carte de séjour", "demande de visa", "permis de travail", "naturalisation", "obligation de quitter le territoire"],
+    "law": ["probation", "liberté conditionnelle", "convocation au tribunal", "mandat d'arrêt", "garde à vue", "divorce*", "garde des enfants", "garde alternée", "pension alimentaire", "prison", "détenu*", "casier judiciaire", "aide juridictionnelle", "avocat commis d'office", "protection de l'enfance"],
+    "money": ["dette*", "impayé*", "arriérés", "retard de paiement", "paiement en retard", "facture en retard", "mise en demeure", "surendettement", "expulsion*", "saisie sur salaire", "faillite", "compte à découvert", "découvert bancaire", "solde insuffisant", "provision insuffisante", "dernier rappel", "dernière relance", "recouvrement", "banque alimentaire", "chômage"],
+    "work": ["candidature*", "entretien d'embauche", "recruteur*", "offre d'emploi", "offres d'emploi", "lanceur d'alerte", "prud'hommes"],
+    "dating": ["site de rencontre", "site de rencontres", "rencontres en ligne", "nouveau match", "amant", "amante"]
+  },
+  "hints": {
+    "abuse": ["refuge", "foyer", "assistante sociale", "travailleur social", "crise"],
+    "health": ["clinique", "hôpital", "hôpitaux", "docteur*", "médecin*", "infirmier*", "infirmière*", "enceinte", "patient", "patiente", "patients", "santé", "ordonnance*", "pharmacie", "médicament*", "médical*", "dose", "doses", "vaccin*", "chirurgie", "symptôme*", "votre traitement", "résultats"],
+    "identity": ["fierté", "hormon*"],
+    "immigration": ["préfecture", "consulat", "ambassade"],
+    "law": ["tribunal", "avocat", "avocate", "police", "huissier*"],
+    "money": ["solde", "salaire", "bulletin de paie", "aides sociales", "votre prêt"],
+    "work": ["emploi", "syndicat", "entretien"],
+    "belief": ["église", "mosquée", "synagogue", "temple", "prière", "manifestation"]
+  },
+  "about": {
+    "time": ["rendez vous", "rdv", "séance", "visite", "réunion", "audience", "entretien", "consultation", "rappel*", "demain", "aujourd'hui", "échographie"],
+    "money": ["pai*", "solde", "dette*", "facture*", "loyer", "prêt", "remboursement", "impayé*"],
+    "code": ["code", "pin", "otp"]
+  },
+  "open": {
+    "push": "Ouvrez l'application",
+    "sms": "Répondez ou appelez-nous",
+    "email": "Connectez-vous"
+  },
+  "say": {
+    "code": "{open} pour terminer la connexion.",
+    "remind": "Rappel : {when}. {open} pour en savoir plus.",
+    "reminder": "Ceci est votre rappel. {open} pour en savoir plus.",
+    "money": "Il y a du nouveau sur votre compte. {open} pour en savoir plus.",
+    "other": "Vous avez un nouveau message. {open} pour le lire."
+  }
+}

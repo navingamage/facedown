@@ -1,0 +1,20 @@
+{
+  "name": "English",
+  "about": {
+    "time": ["appointment", "session", "visit", "meeting", "hearing", "interview", "remind*", "tomorrow", "today", "scan", "check in", "checkin"],
+    "money": ["pay*", "balance", "overdue", "due", "debt", "loan", "bill", "invoice", "rent", "refund"],
+    "code": ["code", "passcode", "otp", "pin"]
+  },
+  "open": {
+    "push": "Open the app",
+    "sms": "Reply or call us",
+    "email": "Sign in"
+  },
+  "say": {
+    "code": "{open} to finish signing in.",
+    "remind": "Reminder: {when}. {open} for the details.",
+    "reminder": "This is your reminder. {open} for the details.",
+    "money": "There is an update to your account. {open} to see it.",
+    "other": "You have a new message. {open} to read it."
+  }
+}

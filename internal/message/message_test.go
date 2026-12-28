@@ -48,7 +48,7 @@ soon";
 		"push|en|push.visit|Visit \"one\"|At %@\nsoon",
 		"sms|en|sms_visit||Come in",
 		"push|de|push||Besuch",
-		"push|en|push||%d visits One visit",
+		"push|en|push||{n, plural, =0 {%d visits} =1 {One visit}}",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("got\n%s", strings.Join(got, "\n"))
