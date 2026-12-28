@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>What a locked phone shows</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --ink: #15171e; --muted: #5a5f6e; --tell: #b3261e; --hint: #8a5300; --ok: #1a6b3c; --screen: #2c3446; --card: #ffffff; --cardink: #15171e; --cardmuted: #5a5f6e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14161c; --ink: #eceef4; --muted: #a0a6b6; --tell: #ff9d94; --hint: #ffc069; --ok: #7ed6a1; } }
+  body { font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  h1 { font-size: 1.5rem; margin: 0; } h2 { font-size: 1.05rem; margin: 0 0 .5rem; overflow-wrap: anywhere; }
+  .lead { color: var(--muted); margin: .25rem 0 2rem; }
+  article { display: grid; grid-template-columns: repeat(2, 17.5rem) minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem 0; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+  figure { margin: 0; } figcaption { font-size: .85rem; color: var(--muted); margin-top: .4rem; }
+  .screen { background: var(--screen); border-radius: 14px; padding: 1.1rem .6rem .8rem; color: #fff; }
+  .clock { text-align: center; font-size: 1.9rem; font-weight: 300; line-height: 1; margin-bottom: .9rem; }
+  .card { background: var(--card); color: var(--cardink); border-radius: 10px; padding: .55rem .7rem; font-size: .84rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .card p { margin: 0; } .from { color: var(--cardmuted); font-size: .78rem; } .title { font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; } li { margin-bottom: .5rem; }
+  .tells { color: var(--tell); } .hints { color: var(--hint); } .ok { color: var(--ok); }
+  small { display: block; color: var(--muted); } .say { margin: .8rem 0 0; }
+  @media (max-width: 60rem) { article { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
+</style>
+</head>
+<body>
+<h1>What a locked phone shows</h1>
+<p class="lead">{{.Summary}} The cut-off points are approximate.</p>
+{{range .Messages}}
+<article>
+{{range .Phones}}<figure><div class="screen"><div class="clock" aria-hidden="true">9:41</div><div class="card">{{range .Lines}}<p class="{{.Class}}">{{.Text}}</p>{{end}}</div></div><figcaption>{{.Name}}</figcaption></figure>
+{{end}}<div>
+<h2>{{.ID}}</h2>
+{{if .Findings}}<ul>{{range .Findings}}<li><strong class="{{.Level}}">“{{.Word}}” in the {{.Where}}</strong><br>{{if eq (print .Level) "hints"}}Might show {{end}}{{.Learns}}{{if .Always}}<small>Shown even when previews are turned off.</small>{{end}}{{if .Note}}<small>{{.Note}}</small>{{end}}</li>{{end}}</ul>
+{{else}}<p class="ok">Says nothing private.</p>{{end}}
+{{if .Instead}}<p class="say"><strong>Say instead:</strong> {{.Instead}}</p>{{end}}
+</div>
+</article>
+{{end}}
+</body>
+</html>

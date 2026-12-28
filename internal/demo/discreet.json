@@ -1,0 +1,10 @@
+{
+  "app": "Harbor",
+  "messages": [
+    {"id": "session-reminder", "channel": "sms", "from": "Harbor", "body": "Reminder: {{date}}, {{time}}. Reply or call us for the details."},
+    {"id": "results-ready", "channel": "push", "title": "New message", "body": "Open the app to read it."},
+    {"id": "new-message", "channel": "push", "title": "New message", "body": "Open the app to read it."},
+    {"id": "rent-help", "channel": "email", "from": "Sam at Harbor", "subject": "An update for you", "preheader": "Sign in to read it."},
+    {"id": "sign-in", "channel": "push", "title": "Is this you?", "body": "Open the app to finish signing in."}
+  ]
+}

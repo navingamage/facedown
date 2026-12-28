@@ -23,9 +23,10 @@ const giveSamples = "list its real values under samples, so they can be checked"
 var kinds = []kind{
 	{regexp.MustCompile(`diagnos|condition|medication|medicine|drug|prescri|symptom|treatment|allerg|test_?(name|type|result)|result|procedure|specialt`), "Metformin", "health", "something about their health", Tells, ""},
 	{regexp.MustCompile(`appointment_?type|visit_?type|reason|service|program|department|category|topic|case_?type|offence|charge`), "Follow-up", "unknown", "why they are being contacted", Hints, giveSamples},
-	{regexp.MustCompile(`clinic|hospital|organi[sz]ation|(^|[._])org|company|agency|shelter|centre|center|practice|business|merchant|sender|from_?name|branch|site_?name`), "Northside Centre", "unknown", "who is contacting them", Hints, giveSamples},
+	{regexp.MustCompile(`clinic|hospital|organi[sz]ation|(^|[._])org|company|agency|shelter|centre|center|practice|business|merchant|branch|site_?name`), "Northside Centre", "unknown", "who is contacting them", Hints, giveSamples},
 	{regexp.MustCompile(`address|location|venue|place|street|(^|[._])room`), "Room 4", "place", "where they are going", Hints, giveSamples},
 	{regexp.MustCompile(`doctor|provider|therapist|counsel|clinician|physician|nurse|advocate|attorney|lawyer|case_?worker|agent|staff`), "Sam Okafor", "unknown", "who they are seeing", Hints, "a name can be looked up"},
+	{regexp.MustCompile(`sender|author|from_?(name|user)`), "Sam Okafor", "unknown", "who is writing to them", Hints, ""},
 	{regexp.MustCompile(`message|(^|[._])(body|text|content|note|notes|comment|preview|snippet|subject|title|description|details)$`), "Are you still coming on Tuesday?", "unknown", "whatever somebody wrote", Tells, "nobody can check this before it is sent"},
 	{regexp.MustCompile(`code|otp|(^|[._])pin$|token`), "481 920", "", "", "", ""},
 	{regexp.MustCompile(`amount|balance|total|price|(^|[._])due$|fee`), "$240.00", "", "", "", ""},

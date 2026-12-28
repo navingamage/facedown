@@ -158,7 +158,7 @@ func (r *Result) allow(list []message.Allow, used []bool) {
 
 var (
 	amount  = regexp.MustCompile(`(?i)(?:[$£€₹]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars|pounds|euros|usd|gbp|eur)\b)`)
-	code    = regexp.MustCompile(`(?i)\b(?:code|passcode|pin|otp)\b[^\d\n]{0,20}(\d[\d \-]{2,8}\d)|(\d[\d \-]{2,8}\d)[^\d\n]{1,12}\b(?:code|passcode|pin|otp)\b`)
+	code    = regexp.MustCompile(`(?i)\b(?:code|passcode|pin|otp)\b[^\d\n]{0,20}(\d[\d \-]{2,8}\d)|(\d[\d \-]{2,8}\d)[^\d\n]{1,24}\b(?:code|passcode|pin|otp)\b`)
 	address = regexp.MustCompile(`\b\d{1,5}\s+(?:[A-Z][\w']+\s+){1,3}(?:Street|St|Road|Rd|Avenue|Ave|Lane|Ln|Drive|Dr|Boulevard|Blvd|Court|Ct|Place|Pl|Way|Close|Square)\b`)
 )
 
@@ -175,7 +175,7 @@ func (l *lexicon) judge(p Part, english bool) []Finding {
 		out = append(out, f)
 	}
 	at := func(i int) int { return len([]rune(p.Text[:i])) }
-	for _, m := range l.find(p.Text, english) {
+	for _, m := range l.find(p.Text, english, p.Always) {
 		level, note := Hints, ""
 		if m.tells {
 			level = Tells

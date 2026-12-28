@@ -154,8 +154,11 @@ type match struct {
 
 var link = regexp.MustCompile(`(?i)\b(?:https?://)?((?:[a-z0-9\-]+\.)+[a-z]{2,})(/[^\s]*)?`)
 
-// find returns the terms in a text, never two over the same words.
-func (l *lexicon) find(text string, english bool) []match {
+var joined = regexp.MustCompile(`[\p{L}\d_\-]+`)
+
+// find returns the terms in a text, never two over the same words. name is set
+// for the name of a sender or an app.
+func (l *lexicon) find(text string, english, name bool) []match {
 	rs := []rune(text)
 	taken := make([]bool, len(rs)+1)
 	var out []match
@@ -171,15 +174,14 @@ func (l *lexicon) find(text string, english bool) []match {
 		out = append(out, match{term: t, text: string(rs[start:end]), start: start, end: end, link: link})
 	}
 
-	// Web addresses run words together, so look inside them.
-	for _, m := range link.FindAllStringIndex(text, -1) {
-		start, end := len([]rune(text[:m[0]])), len([]rune(text[:m[1]]))
+	// inside looks for a term within words that have been run together.
+	inside := func(from, to int, link bool) {
 		flat := strings.Map(func(r rune) rune {
 			if unicode.IsLetter(r) || unicode.IsDigit(r) {
 				return unicode.ToLower(r)
 			}
 			return -1
-		}, text[m[0]:m[1]])
+		}, text[from:to])
 		best := -1
 		for i, t := range l.terms {
 			if !t.tells || !t.own && (!english || len(t.squash) < 6) || !strings.Contains(flat, t.squash) {
@@ -190,8 +192,11 @@ func (l *lexicon) find(text string, english bool) []match {
 			}
 		}
 		if best >= 0 {
-			claim(l.terms[best], start, end, true)
+			claim(l.terms[best], len([]rune(text[:from])), len([]rune(text[:to])), link)
 		}
+	}
+	for _, m := range link.FindAllStringIndex(text, -1) {
+		inside(m[0], m[1], true)
 	}
 
 	ts := tokens(text)
@@ -211,6 +216,13 @@ func (l *lexicon) find(text string, english bool) []match {
 				}
 			}
 			claim(t, ts[i].start, ts[i+len(t.words)-1].end, false)
+		}
+	}
+	// A text message can only come from eleven characters, so names lose their
+	// spaces there: HarborRefuge.
+	if name {
+		for _, m := range joined.FindAllStringIndex(text, -1) {
+			inside(m[0], m[1], false)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].start < out[j].start })
