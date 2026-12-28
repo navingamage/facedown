@@ -118,7 +118,8 @@ check` will find it by itself.
 
 - **files** may use `*`, and `**` for any number of folders.
 - **samples** are the real values of a placeholder. Every one is tried, because
-  the template can be harmless when one clinic's name is not.
+  the template can be harmless when one clinic's name is not. A placeholder
+  with no name, such as `%1$s`, goes by its message and place: `"visit.1"`.
 - **words** are names that mean something to people near you: a clinic, a group,
   a street. They count in every language.
 - **allow** accepts a finding on purpose. It has to say why.

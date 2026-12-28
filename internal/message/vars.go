@@ -2,6 +2,7 @@ package message
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -9,6 +10,7 @@ import (
 type Var struct {
 	Raw  string // as written, braces and all
 	Name string // lower case, or empty when it has none
+	Pos  string // which one it is, when it has no name: 1 for the first %@ and for %1$s
 }
 
 var placeholder = regexp.MustCompile(`\{\{\{?[#/&^>]?\s*([^{}]*?)\s*\}?\}\}|<%[=-]?\s*(.*?)\s*-?%>|\$\{([^{}]*)\}|[%#]\{([^{}]*)\}|%\(([^()]*)\)[sd]|\[\[([^\[\]]*)\]\]|\{([A-Za-z_][\w.\-]*|\d+)\}|(%(?:\d+\$)?(?:\.\d+)?l*[@sdfiu])`)
@@ -16,11 +18,14 @@ var placeholder = regexp.MustCompile(`\{\{\{?[#/&^>]?\s*([^{}]*?)\s*\}?\}\}|<%[=
 // Vars finds the placeholders in a template.
 func Vars(s string) []Var {
 	var out []Var
-	for _, m := range placeholder.FindAllStringSubmatch(s, -1) {
-		out = append(out, Var{Raw: m[0], Name: varName(m)})
-	}
+	Fill(s, func(v Var) string {
+		out = append(out, v)
+		return ""
+	})
 	return out
 }
+
+var numbered = regexp.MustCompile(`^%(\d+)\$|^\{+\s*(\d+)\s*\}+$`)
 
 func varName(m []string) string {
 	for _, n := range m[1 : len(m)-1] {
@@ -39,10 +44,19 @@ func varName(m []string) string {
 
 // Fill replaces every placeholder with what fill returns for it.
 func Fill(s string, fill func(Var) string) string {
-	s = placeholder.ReplaceAllStringFunc(s, func(raw string) string {
-		return fill(Var{Raw: raw, Name: varName(placeholder.FindStringSubmatch(raw))})
+	n := 0
+	return placeholder.ReplaceAllStringFunc(s, func(raw string) string {
+		v := Var{Raw: raw, Name: varName(placeholder.FindStringSubmatch(raw))}
+		if v.Name == "" {
+			if m := numbered.FindStringSubmatch(raw); m != nil {
+				v.Pos = m[1] + m[2]
+			} else {
+				n++
+				v.Pos = strconv.Itoa(n)
+			}
+		}
+		return fill(v)
 	})
-	return s
 }
 
 // Branches spreads out plural and select blocks, so that wording used only in

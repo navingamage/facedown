@@ -1,6 +1,7 @@
 package reveal
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -48,8 +49,22 @@ func kindOf(name string) *kind {
 	return nil
 }
 
-func sample(v message.Var, samples map[string][]string, variant int) string {
-	if s := samples[v.Name]; v.Name != "" && len(s) > 0 {
+// supplied returns the real values the user gave for a placeholder. One with no
+// name goes by its message and its place: visit.1, or visit.title.1 when the
+// title and the body each have a first one.
+func supplied(m *message.Message, where string, v message.Var, samples map[string][]string) []string {
+	if v.Name != "" {
+		return samples[v.Name]
+	}
+	id := strings.ToLower(m.ID)
+	if s := samples[id+"."+where+"."+v.Pos]; len(s) > 0 {
+		return s
+	}
+	return samples[id+"."+v.Pos]
+}
+
+func sample(v message.Var, s []string, variant int) string {
+	if len(s) > 0 {
 		return s[variant%len(s)]
 	}
 	if k := kindOf(v.Name); k != nil {
@@ -67,7 +82,7 @@ func unknowns(m *message.Message, samples map[string][]string) []Finding {
 	for _, t := range texts(m) {
 		for _, b := range message.Branches(t[1]) {
 			for _, v := range message.Vars(b) {
-				if v.Name != "" && len(samples[v.Name]) > 0 {
+				if len(supplied(m, t[0], v, samples)) > 0 {
 					continue
 				}
 				f := Finding{Where: t[0], Word: v.Raw, Always: t[0] == "sender name" || t[0] == "app name"}
@@ -75,7 +90,8 @@ func unknowns(m *message.Message, samples map[string][]string) []Finding {
 					if strings.HasSuffix(v.Raw, "d") {
 						continue
 					}
-					f.Topic, f.Learns, f.Level = "unknown", "whatever goes here, which its name does not say", Hints
+					f.Topic, f.Learns, f.Level, f.Nameless = "unknown", "whatever goes here, which its name does not say", Hints, true
+					f.Note = fmt.Sprintf("list its real values under samples, as %q", m.ID+"."+v.Pos)
 				} else if k := kindOf(v.Name); k != nil && k.topic != "" {
 					f.Topic, f.Learns, f.Level, f.Note = k.topic, k.learns, k.level, k.note
 				} else {

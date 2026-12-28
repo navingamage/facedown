@@ -25,7 +25,7 @@ func Text(w io.Writer, r *reveal.Report, colour, all bool) {
 
 	names := map[string]bool{}
 	for _, x := range r.Results {
-		if len(x.Findings) == 0 && !all {
+		if (len(x.Findings) == 0 || x.OnlyNameless()) && !all {
 			continue
 		}
 		place := kinds[x.Channel]
@@ -59,6 +59,9 @@ func Text(w io.Writer, r *reveal.Report, colour, all bool) {
 		}
 	}
 
+	if !all {
+		nameless(w, r, func(s string) string { return paint(yellow, s) })
+	}
 	if len(names) > 0 {
 		fmt.Fprintf(w, "\n  → The name a message comes from is always on show. Send under one that means\n    nothing to a stranger, such as initials or a first name.\n")
 	}
@@ -72,6 +75,29 @@ func Text(w io.Writer, r *reveal.Report, colour, all bool) {
 		}
 	}
 	fmt.Fprintf(w, "\n  %s\n\n", Summary(r))
+}
+
+// nameless lists in brief the messages with placeholders nobody has explained.
+// Phone apps have many, and a block for each would bury the rest.
+func nameless(w io.Writer, r *reveal.Report, mark func(string) string) {
+	first := ""
+	for _, x := range r.Results {
+		if !x.OnlyNameless() {
+			continue
+		}
+		var words []string
+		for _, f := range x.Findings {
+			words = append(words, f.Word)
+		}
+		if first == "" {
+			first = x.ID + "." + strings.TrimSuffix(strings.TrimPrefix(x.Findings[0].Note[strings.LastIndex(x.Findings[0].Note, "."):], "."), `"`)
+			fmt.Fprintf(w, "\n  %s These have placeholders with no name, so nobody can say what they will show:\n", mark("!"))
+		}
+		fmt.Fprintf(w, "      %s  %s\n", name(x), strings.Join(words, " "))
+	}
+	if first != "" {
+		fmt.Fprintf(w, "    List the real values under samples in facedown.json: {%q: [\"...\"]}\n", first)
+	}
 }
 
 // notes are what a reader should know about the check itself.

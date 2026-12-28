@@ -44,10 +44,10 @@ func (r *Report) Without(list []Known) {
 				kept = append(kept, f)
 			}
 		}
-		if len(kept) == 0 {
+		x.Findings = kept
+		if len(kept) == 0 || x.OnlyNameless() {
 			x.Instead = ""
 		}
-		x.Findings = kept
 	}
 	r.Settled = had - len(found)
 }

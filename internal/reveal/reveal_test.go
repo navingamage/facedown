@@ -110,6 +110,23 @@ func TestSamples(t *testing.T) {
 	}
 }
 
+func TestNamelessPlaceholders(t *testing.T) {
+	s := sms("Us", "%1$s is due by %2$s")
+	r := one(t, s)
+	if len(r.Findings) != 2 || !r.OnlyNameless() || r.Instead != "" || !strings.Contains(r.Findings[1].Note, `"m.2"`) {
+		t.Errorf("%+v %q", r.Findings, r.Instead)
+	}
+	s.Samples = map[string][]string{"m.1": {"Passport", "Asylum form"}, "m.body.2": {"Friday"}}
+	if r = one(t, s); len(r.Findings) != 1 || r.Findings[0].Word != "Asylum" {
+		t.Errorf("%+v", r.Findings)
+	}
+	s = sms("Us", "%@ and %@")
+	s.Samples = map[string][]string{"m.2": {"your rehab"}}
+	if r = one(t, s); len(r.Findings) != 2 || r.Worst() != Tells {
+		t.Errorf("counted from the first: %+v", r.Findings)
+	}
+}
+
 func TestOwnWordsAndAllow(t *testing.T) {
 	s := sms("Us", "Kaleidoscope venter i morgen, debt")
 	s.Messages[0].Lang = "da"

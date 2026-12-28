@@ -35,6 +35,9 @@ type Finding struct {
 	Always bool   `json:"always"` // shown even when previews are turned off
 	Note   string `json:"note,omitempty"`
 	Line   int    `json:"line,omitempty"`
+
+	// Nameless is set for a placeholder such as %@ that nobody has explained.
+	Nameless bool `json:"nameless,omitempty"`
 }
 
 // Part is one piece of what the phone shows.
@@ -69,6 +72,17 @@ func (r *Result) Worst() Level {
 		worst = f.Level
 	}
 	return worst
+}
+
+// OnlyNameless reports whether the one thing to say about a message is that it
+// has placeholders without names.
+func (r *Result) OnlyNameless() bool {
+	for _, f := range r.Findings {
+		if !f.Nameless {
+			return false
+		}
+	}
+	return len(r.Findings) > 0
 }
 
 // Report is the judgement on a whole set.
@@ -126,7 +140,7 @@ func Check(s *message.Set) (*Report, error) {
 			r.Findings[i].Line = m.Line(r.Findings[i].Where)
 		}
 		r.allow(s.Allow, used)
-		if len(r.Findings) > 0 {
+		if len(r.Findings) > 0 && !r.OnlyNameless() {
 			r.Instead = instead(m, r.Findings)
 		}
 		rep.Results = append(rep.Results, r)
@@ -216,10 +230,10 @@ func (l *lexicon) judge(p Part, lang string) []Finding {
 
 // show lays a message out the way a locked phone would.
 func show(m *message.Message, samples map[string][]string, variant int) []Part {
-	fill := func(s string) string {
+	fill := func(where, s string) string {
 		bs := message.Branches(s)
 		s = message.Fill(bs[variant%len(bs)], func(v message.Var) string {
-			if x := sample(v, samples, variant); x != "Tuesday" || m.Language() == "en" {
+			if x := sample(v, supplied(m, where, v, samples), variant); x != "Tuesday" || m.Language() == "en" {
 				return x
 			}
 			return "12/05"
@@ -228,7 +242,7 @@ func show(m *message.Message, samples map[string][]string, variant int) []Part {
 	}
 	var out []Part
 	add := func(where, text string, always bool, iphone, android int) {
-		if text = fill(text); text != "" {
+		if text = fill(where, text); text != "" {
 			out = append(out, Part{where, text, always, iphone, android})
 		}
 	}
@@ -285,7 +299,7 @@ func variants(m *message.Message, samples map[string][]string) int {
 		n = max(n, len(bs))
 		for _, b := range bs {
 			for _, v := range message.Vars(b) {
-				if s := samples[v.Name]; v.Name != "" && len(s) > 0 {
+				if s := supplied(m, t[0], v, samples); len(s) > 0 {
 					n = max(n, len(s)*len(bs))
 				}
 			}

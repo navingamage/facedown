@@ -40,7 +40,9 @@ A placeholder is judged by its name. All of these are understood: `{{name}}`,
   before it is sent.
 - `{{clinic_name}}`, `{{location}}` or `{{reason}}` hints, until its real values
   are listed under `samples`. Then each value is checked.
-- `%@` hints, because its name does not say what it is.
+- `%@` and `%1$s` hint, because they have no name to go by. List their values
+  under `samples` as `"message_id.1"`, or `"message_id.title.1"` when the title
+  and the body each have a first one.
 
 Every branch of a plural or select block is checked, and so is every plural form in
 a strings file.
